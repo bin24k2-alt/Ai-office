@@ -11,6 +11,8 @@ import {
   doc,
   setDoc,
   addDoc,
+  updateDoc,
+  deleteDoc,
   serverTimestamp,
   onSnapshot,
   query,
@@ -150,14 +152,25 @@ function renderTasks() {
       .map((t) => {
         const owner = OWNER_LABELS[t.owner] ? t.owner : "bora";
         const ownerLabel = OWNER_LABELS[owner] || escapeHtml(t.owner || "-");
+        const taskId = escapeHtml(t.id);
         return `
-          <article class="task-card">
+          <article class="task-card" data-task-id="${taskId}">
             <div class="task-top">
               <span class="owner-tag owner-${owner}">${ownerLabel}</span>
               <span class="task-time">${escapeHtml(formatTime(t.updated_at))}</span>
             </div>
             <h4 class="task-title">${escapeHtml(t.title || "(제목 없음)")}</h4>
             ${t.note ? `<p class="task-note">${escapeHtml(t.note)}</p>` : ""}
+            <div class="task-actions">
+              <select class="task-status-select" data-action="status" data-task-id="${taskId}" aria-label="상태 변경">
+                <option value="todo"${t.status === "todo" ? " selected" : ""}>할 일</option>
+                <option value="doing"${t.status === "doing" ? " selected" : ""}>진행 중</option>
+                <option value="waiting_decision"${t.status === "waiting_decision" ? " selected" : ""}>결정 대기</option>
+                <option value="done"${t.status === "done" ? " selected" : ""}>완료</option>
+              </select>
+              ${t.status !== "done" ? `<button type="button" class="task-btn-done" data-action="done" data-task-id="${taskId}">완료</button>` : ""}
+              <button type="button" class="task-btn-del" data-action="delete" data-task-id="${taskId}" title="삭제">×</button>
+            </div>
           </article>
         `;
       })
@@ -303,6 +316,54 @@ if (!isConfigured) {
     stopListeners();
     await signOut(auth);
   });
+
+  const taskBoard = document.getElementById("task-board");
+  if (taskBoard) {
+    taskBoard.addEventListener("change", async (e) => {
+      const sel = e.target.closest('select[data-action="status"]');
+      if (!sel) return;
+      const taskId = sel.dataset.taskId;
+      const nextStatus = sel.value;
+      try {
+        await updateDoc(doc(db, "tasks", taskId), {
+          status: nextStatus,
+          updated_at: new Date().toISOString()
+        });
+        showQuickMsg("업무 상태를 변경했어요.");
+      } catch (err) {
+        showQuickMsg(`상태 변경 실패: ${err.code || err.message}`, true);
+      }
+    });
+
+    taskBoard.addEventListener("click", async (e) => {
+      const doneBtn = e.target.closest('button[data-action="done"]');
+      if (doneBtn) {
+        const taskId = doneBtn.dataset.taskId;
+        try {
+          await updateDoc(doc(db, "tasks", taskId), {
+            status: "done",
+            updated_at: new Date().toISOString()
+          });
+          showQuickMsg("업무를 완료로 옮겼어요.");
+        } catch (err) {
+          showQuickMsg(`완료 처리 실패: ${err.code || err.message}`, true);
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest('button[data-action="delete"]');
+      if (delBtn) {
+        const taskId = delBtn.dataset.taskId;
+        if (!window.confirm("이 업무를 삭제할까요?")) return;
+        try {
+          await deleteDoc(doc(db, "tasks", taskId));
+          showQuickMsg("업무를 삭제했어요.");
+        } catch (err) {
+          showQuickMsg(`삭제 실패: ${err.code || err.message}`, true);
+        }
+      }
+    });
+  }
 
   refreshBtn.addEventListener("click", () => {
     if (auth.currentUser) startListeners(db);

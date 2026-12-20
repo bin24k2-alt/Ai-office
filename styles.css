@@ -97,6 +97,60 @@
   color: var(--danger);
 }
 
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.task-status-select {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 0.78rem;
+  background: var(--surface);
+  color: var(--text-sub);
+}
+
+.task-btn-done {
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: var(--ok-soft);
+  color: var(--ok);
+  cursor: pointer;
+}
+
+.task-btn-done:hover {
+  filter: brightness(0.96);
+}
+
+.task-btn-del {
+  border: 0;
+  border-radius: 6px;
+  padding: 3px 7px;
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.task-btn-del:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
 * {
   box-sizing: border-box;
 }
