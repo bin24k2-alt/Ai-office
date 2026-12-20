@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 허용된 이메일만 읽고 쓸 수 있도록 제한 (공개 DB 차단)
+    // 실제 이메일로 교체한 뒤 Firebase 콘솔 > Firestore Database > 규칙에 게시하세요.
+    function isAllowedUser() {
+      return request.auth != null
+        && request.auth.token.email in [
+          "bin24k2@gmail.com",
+          "bora@office.local",
+          "chalttogi@office.local"
+        ];
+    }
+
+    match /staff/{staffId} {
+      allow read, write: if isAllowedUser();
+    }
+
+    match /tasks/{taskId} {
+      allow read, write: if isAllowedUser();
+    }
+
+    match /reports/{reportId} {
+      allow read, write: if isAllowedUser();
+    }
+
+    // 위 3개 컬렉션 외의 모든 경로는 기본 차단
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
