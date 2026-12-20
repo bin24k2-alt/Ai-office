@@ -8,6 +8,10 @@ import {
 import {
   getFirestore,
   collection,
+  doc,
+  setDoc,
+  addDoc,
+  serverTimestamp,
   onSnapshot,
   query,
   orderBy
@@ -303,6 +307,85 @@ if (!isConfigured) {
   refreshBtn.addEventListener("click", () => {
     if (auth.currentUser) startListeners(db);
   });
+
+  const quickMsg = document.getElementById("quick-msg");
+  const showQuickMsg = (msg, isError = false) => {
+    if (!quickMsg) return;
+    quickMsg.textContent = msg;
+    quickMsg.className = isError ? "quick-msg is-error" : "quick-msg";
+    quickMsg.hidden = false;
+  };
+
+  const staffForm = document.getElementById("staff-form");
+  if (staffForm) {
+    staffForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const id = document.getElementById("sf-id").value;
+        const status = document.getElementById("sf-status").value;
+        const status_text = document.getElementById("sf-text").value.trim();
+        await setDoc(doc(db, "staff", id), {
+          id,
+          name: id === "chalttogi" ? "찰떡이" : "보라",
+          status,
+          status_text,
+          updated_at: new Date().toISOString()
+        });
+        document.getElementById("sf-text").value = "";
+        showQuickMsg(`${id === "chalttogi" ? "찰떡이" : "보라"} 상태가 저장됐어요.`);
+      } catch (err) {
+        showQuickMsg(`상태 저장 실패: ${err.code || err.message}`, true);
+      }
+    });
+  }
+
+  const taskForm = document.getElementById("task-form");
+  if (taskForm) {
+    taskForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const title = document.getElementById("tf-title").value.trim();
+        const owner = document.getElementById("tf-owner").value;
+        const status = document.getElementById("tf-status").value;
+        const note = document.getElementById("tf-note").value.trim();
+        await addDoc(collection(db, "tasks"), {
+          title,
+          owner,
+          status,
+          note,
+          updated_at: new Date().toISOString()
+        });
+        document.getElementById("tf-title").value = "";
+        document.getElementById("tf-note").value = "";
+        showQuickMsg("업무가 등록됐어요.");
+      } catch (err) {
+        showQuickMsg(`업무 등록 실패: ${err.code || err.message}`, true);
+      }
+    });
+  }
+
+  const reportForm = document.getElementById("report-form");
+  if (reportForm) {
+    reportForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const author = document.getElementById("rf-author").value;
+        const title = document.getElementById("rf-title").value.trim();
+        const body = document.getElementById("rf-body").value.trim();
+        await addDoc(collection(db, "reports"), {
+          author,
+          title,
+          body,
+          created_at: new Date().toISOString()
+        });
+        document.getElementById("rf-title").value = "";
+        document.getElementById("rf-body").value = "";
+        showQuickMsg("보고가 등록됐어요.");
+      } catch (err) {
+        showQuickMsg(`보고 등록 실패: ${err.code || err.message}`, true);
+      }
+    });
+  }
 
   onAuthStateChanged(auth, (user) => {
     if (user) {

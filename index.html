@@ -165,6 +165,59 @@
           <p class="empty-state">불러오는 중...</p>
         </div>
       </section>
+
+      <!-- 빠른 입력 패널 -->
+      <section class="section" aria-label="체크인 및 보고 등록">
+        <details class="quick-panel" id="quick-panel">
+          <summary>✍️ 체크인 · 업무 · 보고 올리기</summary>
+          <div class="quick-grid">
+            <form id="staff-form" class="quick-form">
+              <h3>출근 상태 갱신</h3>
+              <select id="sf-id">
+                <option value="bora">보라 (피클 AI)</option>
+                <option value="chalttogi">찰떡이 (뮤즈 AI)</option>
+              </select>
+              <select id="sf-status">
+                <option value="working">출근 중 (working)</option>
+                <option value="idle">대기 중 (idle)</option>
+                <option value="off">퇴근 (off)</option>
+              </select>
+              <input id="sf-text" type="text" required placeholder="한 줄 상태 메시지" />
+              <button type="submit" class="btn-primary">상태 저장</button>
+            </form>
+
+            <form id="task-form" class="quick-form">
+              <h3>업무 등록</h3>
+              <input id="tf-title" type="text" required placeholder="업무 제목" />
+              <select id="tf-owner">
+                <option value="bora">보라</option>
+                <option value="chalttogi">찰떡이</option>
+                <option value="gyuseong">규성 님</option>
+              </select>
+              <select id="tf-status">
+                <option value="todo">할 일</option>
+                <option value="doing">진행 중</option>
+                <option value="waiting_decision">결정 대기</option>
+                <option value="done">완료</option>
+              </select>
+              <input id="tf-note" type="text" placeholder="메모 (선택)" />
+              <button type="submit" class="btn-primary">업무 추가</button>
+            </form>
+
+            <form id="report-form" class="quick-form">
+              <h3>보고 올리기</h3>
+              <select id="rf-author">
+                <option value="bora">보라</option>
+                <option value="chalttogi">찰떡이</option>
+              </select>
+              <input id="rf-title" type="text" required placeholder="보고 제목" />
+              <textarea id="rf-body" required placeholder="보고 내용"></textarea>
+              <button type="submit" class="btn-primary">보고 등록</button>
+            </form>
+          </div>
+          <p id="quick-msg" class="quick-msg" hidden></p>
+        </details>
+      </section>
     </main>
 
     <footer class="footer">
